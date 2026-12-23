@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Avatar Behavior Protocol — Playground: três avatares, um protocolo</title>
+<link rel="stylesheet" href="./playground.css">
+</head>
+<body>
+<h1>Avatar Behavior Protocol · Playground</h1>
+<p class="sub">O mesmo intent vai para os três avatares. Cada um responde conforme as capacidades que negociou. Gestos só são admitidos no estado <b>speaking</b>.</p>
+
+<section class="panel">
+  <div class="row"><span class="label">Roteiro</span><button id="conversa">conversa</button><span class="meta">ouvindo, pensando, falando, parado</span></div>
+  <div id="controls"></div>
+  <form id="form" class="row">
+    <span class="label">Texto</span>
+    <input id="text" value="Oi &lt;wave&gt; que bom &lt;joy&gt; te ver!" aria-label="Texto com tags inline">
+    <button>enviar</button>
+  </form>
+  <div id="tags" class="meta"></div>
+  <div id="bubble" aria-live="polite"></div>
+</section>
+
+<main id="cards" class="cards"></main>
+<script type="module" src="./playground.js"></script>
+</body>
+</html>

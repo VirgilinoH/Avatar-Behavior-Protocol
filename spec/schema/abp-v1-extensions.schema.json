@@ -1,0 +1,166 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abp.dev/schemas/abp-v1-extensions.schema.json",
+  "title": "Avatar Behavior Protocol (ABP) v1.0 Extensions Schema",
+  "description": "Canonical JSON Schema for ext:abp.spatial@1.0 (SpatialIntent), ext:abp.speech-sync@1.0 (SpeechSyncEvent), and ext:abp.continuous@1.0 (ContinuousModulation).",
+  "$defs": {
+    "SpatialCoords3D": {
+      "type": "object",
+      "description": "Semantic 3D coordinates in meters in the declared reference frame (never bone angles or rig transforms).",
+      "required": ["x", "y", "z"],
+      "additionalProperties": true,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z": { "type": "number" }
+      }
+    },
+    "SpatialReferenceFrame": {
+      "type": "string",
+      "enum": ["avatar-local", "scene", "interlocutor-local"]
+    },
+    "SpatialIntent": {
+      "type": "object",
+      "description": "Payload body for ext:abp.spatial@1.0 (abp.spatial:intent) targeting tier-4-full 3D spatial avatars.",
+      "additionalProperties": true,
+      "anyOf": [
+        { "required": ["attention"] },
+        { "required": ["posture"] },
+        { "required": ["orientTo"] }
+      ],
+      "properties": {
+        "attention": {
+          "type": "object",
+          "additionalProperties": true,
+          "anyOf": [
+            { "required": ["entityId"] },
+            { "required": ["coords"] },
+            { "required": ["target"] }
+          ],
+          "properties": {
+            "target": { "type": "string", "minLength": 1 },
+            "entityId": { "type": "string", "minLength": 1 },
+            "coords": { "$ref": "#/$defs/SpatialCoords3D" },
+            "frame": { "$ref": "#/$defs/SpatialReferenceFrame" },
+            "gazePriority": {
+              "type": "string",
+              "enum": ["eyes-first", "head-and-eyes", "full-body"]
+            }
+          }
+        },
+        "posture": {
+          "type": "string",
+          "enum": ["standing", "seated", "leaning"]
+        },
+        "orientTo": {
+          "type": "object",
+          "additionalProperties": true,
+          "anyOf": [
+            { "required": ["entityId"] },
+            { "required": ["coords"] }
+          ],
+          "properties": {
+            "entityId": { "type": "string", "minLength": 1 },
+            "coords": { "$ref": "#/$defs/SpatialCoords3D" },
+            "frame": { "$ref": "#/$defs/SpatialReferenceFrame" },
+            "mode": {
+              "type": "string",
+              "enum": ["face", "glance", "turn-body"]
+            }
+          }
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["background", "normal", "urgent"]
+        },
+        "validityMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "transition": {
+          "type": "string",
+          "enum": ["natural", "prompt", "gradual"]
+        }
+      }
+    },
+    "SpeechSyncEvent": {
+      "type": "object",
+      "description": "Payload body for ext:abp.speech-sync@1.0 (abp.speech-sync:viseme) lip-sync alignment cues without transporting raw audio.",
+      "required": ["viseme", "energy", "tOffsetMs"],
+      "additionalProperties": true,
+      "properties": {
+        "viseme": {
+          "type": "string",
+          "enum": ["aa", "ih", "ou", "ee", "oh", "sil"]
+        },
+        "energy": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "tOffsetMs": {
+          "type": "number"
+        },
+        "utteranceId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "durationMs": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cause": {
+          "type": "string",
+          "enum": ["client", "autonomy", "system"]
+        }
+      }
+    },
+    "ContinuousModulation": {
+      "type": "object",
+      "description": "Payload body for ext:abp.continuous@1.0 (abp.continuous:modulate) continuous valence, arousal, and normalized 2D gaze.",
+      "additionalProperties": true,
+      "anyOf": [
+        { "required": ["valence"] },
+        { "required": ["arousal"] },
+        { "required": ["gaze"] }
+      ],
+      "properties": {
+        "valence": {
+          "type": "number",
+          "minimum": -1,
+          "maximum": 1
+        },
+        "arousal": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "gaze": {
+          "type": "object",
+          "required": ["x", "y"],
+          "additionalProperties": true,
+          "properties": {
+            "x": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            },
+            "y": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            }
+          }
+        },
+        "priority": {
+          "type": "string",
+          "enum": ["background", "normal", "urgent"]
+        },
+        "validityMs": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

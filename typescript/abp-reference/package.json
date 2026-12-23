@@ -1,0 +1,62 @@
+{
+  "name": "avatar-behavior-protocol",
+  "version": "1.0.0",
+  "description": "Avatar Behavior Protocol (ABP) v1.0 - reference TypeScript runtime, declarative SDK and MCP adapter",
+  "main": "dist/runtime/server.js",
+  "type": "module",
+  "bin": {
+    "abp-mcp": "dist/adapters/mcp.js"
+  },
+  "exports": {
+    ".": "./dist/runtime/server.js",
+    "./runtime": "./dist/runtime/runtime.js",
+    "./transport": "./dist/core/transport.js",
+    "./manifest": "./dist/runtime/manifest.js",
+    "./behavior": "./dist/runtime/behavior.js",
+    "./view": "./dist/runtime/view.js",
+    "./datachannel": "./dist/adapters/datachannel.js",
+    "./reflex": "./dist/adapters/reflex.js",
+    "./mcp": "./dist/adapters/mcp.js",
+    "./inline/parser": "./dist/inline/parser.js",
+    "./inline/drive": "./dist/inline/drive.js"
+  },
+  "files": [
+    "dist",
+    "public"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/runtime/server.js",
+    "test:unit": "node dist/runtime/runtime.test.js && node dist/runtime/behavior.test.js && node dist/inline/parser.test.js && node dist/inline/drive.test.js && node dist/adapters/talkinghead.test.js && node dist/adapters/datachannel.test.js && node dist/adapters/reflex.test.js && node dist/adapters/mcp.test.js",
+    "mcp": "node dist/adapters/mcp.js",
+    "demo:inline": "node dist/inline/demo.js",
+    "test:conformance": "python ../../conformance/run_conformance.py"
+  },
+  "keywords": [
+    "abp",
+    "avatar",
+    "protocol",
+    "llm",
+    "websocket"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VirgilinoH/Avatar-Behavior-Protocol.git",
+    "directory": "typescript/abp-reference"
+  },
+  "homepage": "https://github.com/VirgilinoH/Avatar-Behavior-Protocol#readme",
+  "bugs": {
+    "url": "https://github.com/VirgilinoH/Avatar-Behavior-Protocol/issues"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "ws": "^8.21.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "@types/ws": "^8.18.1",
+    "typescript": "^6.0.3"
+  }
+}

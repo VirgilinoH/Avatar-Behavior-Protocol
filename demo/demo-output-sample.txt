@@ -1,0 +1,43 @@
+
+=== 1. DESCOBERTA (ABP-0018 §2 / ABP-0006) ===
+  avatar: Aria (aria)
+  capabilities: ['expression', 'gesture', 'emotion', 'attention', 'farewell']
+  estados: ['idle', 'listening', 'thinking', 'speaking']
+
+=== 2. ESTABELECIMENTO + NEGOCIAÇÃO (ABP-0005/0007) ===
+  session: s-5768b68a
+  conjunto vigente: ['expression', 'gesture', 'emotion', 'attention']
+  session.initialized → estado inicial: idle
+
+=== 3. TURNO DE CONVERSA (ABP-0008) ===
+  intent state→listening: accepted
+  intent state→thinking: accepted
+  intent state→speaking: accepted
+  intent emotion joy/moderate: accepted
+  intent attention→interlocutor: accepted
+  intent expression greeting: accepted
+
+=== 4. CONFLITO (ABP-0008 §8.3: 1 episódio por vez, recência/prioridade) ===
+  intent gesture wave (urgent, durante greeting): accepted
+  episode.started: greeting
+  episode.ended: greeting INTERROMPIDO por e-2
+  episode.started: wave
+
+=== 5. CONTRADIÇÃO MODULATÓRIA (Anexo A §2: prevalece a recência) ===
+  intent emotion frustration (contradiz joy): accepted
+  modulation.emotion: ativa=['neutral', 'frustration'], substituída=joy
+
+=== 6. RECUSAS OBSERVÁVEIS (ABP-0008 §3.2) ===
+  gesture em listening (inadmissível): refused [state] gesture not admissible in state 'listening'
+  emotion fora do abp-core-8: refused [capability]
+
+=== 7. IDEMPOTÊNCIA (ABP-0009 §7.3) ===
+  1ª emissão (idem k-demo-42): accepted
+  reapresentação (mesma chave): accepted (idempotent-replay)
+
+=== 8. ENCERRAMENTO GRACIOSO (ABP-0005 §7) ===
+  retorno autônomo: listening → idle
+  session.terminated: demo-complete
+
+✔ Demo fim a fim concluída: Runtime TypeScript ↔ Client Python, ABP 1.0
+

@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: typescript/abp-reference/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build and unit-test the TypeScript runtime
+        working-directory: typescript/abp-reference
+        run: |
+          npm ci
+          npm run build
+          npm run test:unit
+
+      - name: Install the Python SDK and check syntax
+        run: |
+          pip install ./python
+          python -m py_compile python/abp/client.py conformance/run_conformance.py demo/demo_client.py demo/director/behavior_director.py examples/python-client/hello_abp.py
+
+      - name: Start the runtime
+        run: |
+          node typescript/abp-reference/dist/runtime/server.js > runtime.log 2>&1 &
+          echo "RUNTIME_PID=$!" >> "$GITHUB_ENV"
+          for i in $(seq 1 20); do
+            if curl -sf http://localhost:8787/.well-known/abp/avatars > /dev/null; then
+              break
+            fi
+            sleep 0.5
+          done
+
+      - name: Conformance suite (11 checks)
+        run: python conformance/run_conformance.py --url http://localhost:8787
+
+      - name: Python demos
+        run: |
+          python demo/demo_client.py
+          python demo/director/behavior_director.py --url http://localhost:8787 --avatar aria --delay 0.02
+          python demo/director/behavior_director.py --url http://localhost:8787 --avatar bit --delay 0.02
+
+      - name: Examples
+        run: |
+          node examples/websocket-client/client.mjs ws://127.0.0.1:8787/abp/aria
+          python examples/python-client/hello_abp.py --url http://localhost:8787
+          node examples/inline-tags/inline-tags.mjs
+          node examples/mcp/list-tools.mjs
+
+      - name: HTTP checks for the demo pages
+        run: |
+          curl -sf http://localhost:8787/ > /dev/null
+          curl -sf http://localhost:8787/playground.html > /dev/null
+          curl -sf http://localhost:8787/inspector.html > /dev/null
+          curl -sf http://localhost:8787/abp-avatar-3d.js > /dev/null
+
+      - name: Stop the runtime
+        if: always()
+        run: kill "$RUNTIME_PID" 2>/dev/null || true

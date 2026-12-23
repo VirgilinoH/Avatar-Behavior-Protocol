@@ -1,0 +1,33 @@
+Avatar Behavior Protocol
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE, which
+carries the copyright notice).
+The specification documents in spec/ are licensed under CC BY 4.0 (see spec/LICENSE).
+
+Third-party code and assets
+---------------------------
+
+The browser demo pages load the following libraries from a public CDN at run time.
+They are not copied into this repository. Each is used under the MIT License; the
+full license text is in the upstream repository.
+
+1. three.js (https://github.com/mrdoob/three.js), MIT License
+   Loaded from cdn.jsdelivr.net (three@0.186.0 in public/talkinghead.html;
+   three@0.187.0 in public/abp-avatar-3d.js).
+   Copyright © 2010-2026 three.js authors.
+
+2. @pixiv/three-vrm (https://github.com/pixiv/three-vrm), MIT License
+   Loaded from cdn.jsdelivr.net (@pixiv/three-vrm@3.6.1 in public/abp-avatar-3d.js).
+   Copyright (c) 2019-2026 pixiv Inc.
+
+3. TalkingHead (https://github.com/met4citizen/TalkingHead), MIT License
+   Loaded from cdn.jsdelivr.net (TalkingHead@1.8.2 in public/talkinghead.html).
+   Copyright (c) 2023-2024 Mika Suominen.
+
+Runtime dependencies installed through npm (@modelcontextprotocol/sdk, ws, zod) and
+Python dependencies (websockets, and the optional anthropic SDK) keep their own
+licenses; they are not redistributed in this repository.
+
+The SVG avatars in typescript/abp-reference/public/avatars/ (pingo, lia, zeca) are
+part of this repository and are distributed under the Apache License 2.0 with the code.
+The protocol-only avatars (aria, bit) have no artwork.

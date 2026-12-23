@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "abp": {
+      "command": "node",
+      "args": ["/ABSOLUTE/PATH/TO/avatar-behavior-protocol/typescript/abp-reference/dist/adapters/mcp.js"],
+      "env": {
+        "ABP_URL": "ws://127.0.0.1:8787/abp/aria"
+      }
+    }
+  }
+}

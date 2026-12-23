@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="Pingo, mascote em forma de gota">
+<ellipse class="shadow" cx="150" cy="322" rx="84" ry="12" fill="#000" opacity=".25"/>
+<g id="halo" class="ind ind-listening" fill="none" stroke="#7ee0c3" stroke-width="4"><circle cx="150" cy="212" r="122"/></g>
+<g class="ind ind-thinking" fill="#cfd6ff"><circle class="dot" cx="214" cy="82" r="6"/><circle class="dot" cx="236" cy="64" r="9"/><circle class="dot" cx="264" cy="42" r="12"/></g>
+<g class="breathe"><g id="body" class="blob">
+  <path class="skin" d="M150 72 C172 118 250 162 250 232 C250 292 205 318 150 318 C95 318 50 292 50 232 C50 162 128 118 150 72Z"/>
+  <ellipse cx="102" cy="200" rx="14" ry="26" fill="#fff" opacity=".35" transform="rotate(28 102 200)"/>
+  <g id="eyes"><g class="eye-emo eye-l"><g class="blink"><ellipse cx="116" cy="212" rx="13" ry="18" fill="#10222b"/><circle cx="121" cy="205" r="5" fill="#fff"/></g></g>
+  <g class="eye-emo eye-r"><g class="blink"><ellipse cx="184" cy="212" rx="13" ry="18" fill="#10222b"/><circle cx="189" cy="205" r="5" fill="#fff"/></g></g></g>
+  <g id="mouth" transform="translate(150,256)">
+  <g class="m m-neutral"><path d="M-14 0 Q0 4 14 0" fill="none" stroke="#10222b" stroke-width="5" stroke-linecap="round"/></g>
+  <g class="m m-smile"><path d="M-22 -4 Q0 18 22 -4" fill="none" stroke="#10222b" stroke-width="5" stroke-linecap="round"/></g>
+  <g class="m m-grin"><path d="M-24 -6 Q0 -2 24 -6 Q18 22 0 22 Q-18 22 -24 -6Z" fill="#10222b"/><path d="M-19 -5 Q0 -1 19 -5 L17 2 Q0 5 -17 2Z" fill="#fff"/></g>
+  <g class="m m-o"><ellipse cx="0" cy="6" rx="10" ry="13" fill="#10222b"/></g>
+  <g class="m m-soft"><path d="M-18 -1 Q0 10 18 -1" fill="none" stroke="#10222b" stroke-width="5" stroke-linecap="round"/></g>
+  <g class="m m-worry"><path d="M-18 4 Q-9 -5 0 3 T18 2" fill="none" stroke="#10222b" stroke-width="5" stroke-linecap="round"/></g>
+  <g class="m m-frown"><path d="M-18 9 Q0 -9 18 9" fill="none" stroke="#10222b" stroke-width="5" stroke-linecap="round"/></g>
+  <g class="m m-grit"><rect x="-18" y="-4" width="36" height="14" rx="5" fill="#fff" stroke="#10222b" stroke-width="4"/><path d="M-6 -4V10M6 -4V10M-18 3H18" stroke="#10222b" stroke-width="2"/></g>
+  <g class="m m-smirk"><path d="M-16 3 Q4 10 20 -8" fill="none" stroke="#10222b" stroke-width="5" stroke-linecap="round"/></g>
+  <g class="m m-talk"><g class="talk"><ellipse cx="0" cy="4" rx="13" ry="10" fill="#10222b"/><ellipse cx="0" cy="9" rx="7" ry="3" fill="#e8707a"/></g></g>
+</g>
+  <path class="tear" d="M112 236 q-9 15 0 19 q9 -4 0 -19Z" fill="#bfe6ff"/>
+</g></g>
+</svg>

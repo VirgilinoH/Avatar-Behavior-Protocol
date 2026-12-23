@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 0 360 360" role="img" aria-label="Zeca, personagem de meio corpo com braços">
+<g class="breathe">
+ <path d="M112 318h76l6 42h-88Z" fill="#2f4a6b"/>
+ <g id="torso" class="torso"><path d="M96 214 Q98 196 124 192 L176 192 Q202 196 204 214 L196 324 H104Z" fill="#e2673f"/><path d="M130 192 L150 220 L170 192Z" fill="#fff1dc"/><circle cx="150" cy="244" r="4" fill="#fff1dc"/><circle cx="150" cy="268" r="4" fill="#fff1dc"/></g>
+ <g class="shoulder-move"><g transform="translate(102,214)"><g id="upper-arm-l" class="upper upper-l">
+  <path d="M0 0V46" stroke="#e2673f" stroke-width="30" stroke-linecap="round"/>
+  <g transform="translate(0,46)"><g id="forearm-l" class="fore fore-l">
+   <path d="M0 0V40" stroke="#f0b58a" stroke-width="20" stroke-linecap="round"/><circle r="12" fill="#e2673f"/>
+   <g transform="translate(0,42)"><g id="hand-l" class="hand hand-l">
+    <g class="hand-open" stroke="#f0b58a" stroke-width="7" stroke-linecap="round"><circle cy="8" r="13" fill="#f0b58a" stroke="none"/><path d="M-9 14l-4 14M-3 17l-1 16M4 17l1 16M10 14l4 13M-10 4l-10 6"/></g>
+    <g class="hand-point" stroke="#f0b58a" stroke-linecap="round"><circle cy="8" r="13" fill="#f0b58a" stroke="none"/><path d="M0 14V42" stroke-width="9"/><path d="M-10 4l-8 9" stroke-width="7"/></g>
+   </g></g>
+  </g></g>
+ </g></g><g transform="translate(198,214)"><g id="upper-arm-r" class="upper upper-r">
+  <path d="M0 0V46" stroke="#e2673f" stroke-width="30" stroke-linecap="round"/>
+  <g transform="translate(0,46)"><g id="forearm-r" class="fore fore-r">
+   <path d="M0 0V40" stroke="#f0b58a" stroke-width="20" stroke-linecap="round"/><circle r="12" fill="#e2673f"/>
+   <g transform="translate(0,42)"><g id="hand-r" class="hand hand-r">
+    <g class="hand-open" stroke="#f0b58a" stroke-width="7" stroke-linecap="round"><circle cy="8" r="13" fill="#f0b58a" stroke="none"/><path d="M-9 14l-4 14M-3 17l-1 16M4 17l1 16M10 14l4 13M-10 4l-10 6"/></g>
+    <g class="hand-point" stroke="#f0b58a" stroke-linecap="round"><circle cy="8" r="13" fill="#f0b58a" stroke="none"/><path d="M0 14V42" stroke-width="9"/><path d="M-10 4l-8 9" stroke-width="7"/></g>
+   </g></g>
+  </g></g>
+ </g></g></g>
+ <g id="head" class="head">
+  <rect x="136" y="160" width="28" height="36" rx="10" fill="#dc9d73"/>
+  <circle cx="92" cy="112" r="12" fill="#f0b58a"/><circle cx="208" cy="112" r="12" fill="#f0b58a"/>
+  <rect x="94" y="44" width="112" height="134" rx="50" fill="#f0b58a"/>
+  <path d="M92 100 C80 40 128 22 152 34 C172 10 232 40 208 104 C196 84 196 72 188 66 C160 84 120 80 104 70 C100 80 98 90 92 100Z" fill="#8a3b1f"/>
+  <path d="M112 146 Q116 184 150 182 Q184 184 188 146 Q168 164 150 158 Q132 164 112 146Z" fill="#8a3b1f" opacity=".35"/>
+  <g id="brows" stroke="#8a3b1f" stroke-width="6" stroke-linecap="round" fill="none"><g class="brow brow-l"><path d="M112 90 L140 88"/></g><g class="brow brow-r"><path d="M160 88 L188 90"/></g></g>
+  <g id="eyes"><g class="eye eye-l"><g class="eye-emo">
+   <clipPath id="clip-l-127-108-14"><ellipse cx="127" cy="108" rx="14" ry="11"/></clipPath>
+   <ellipse cx="127" cy="108" rx="14" ry="11" fill="#fff"/>
+   <g clip-path="url(#clip-l-127-108-14)"><g class="pupil"><circle cx="127" cy="108" r="7.5" fill="#3d6ea5"/><circle cx="127" cy="108" r="3.7" fill="#111"/><circle cx="130" cy="105" r="2.5" fill="#fff"/></g>
+    <g class="lid"><g class="lid-blink"><rect x="111" y="73" width="32" height="24" fill="#f0b58a"/><path d="M111 97h32" stroke="#5a2c18" stroke-width="3"/></g></g>
+   </g>
+   <ellipse cx="127" cy="108" rx="14" ry="11" fill="none" stroke="#5a2c18" stroke-width="2"/>
+  </g></g><g class="eye eye-r"><g class="eye-emo">
+   <clipPath id="clip-r-173-108-14"><ellipse cx="173" cy="108" rx="14" ry="11"/></clipPath>
+   <ellipse cx="173" cy="108" rx="14" ry="11" fill="#fff"/>
+   <g clip-path="url(#clip-r-173-108-14)"><g class="pupil"><circle cx="173" cy="108" r="7.5" fill="#3d6ea5"/><circle cx="173" cy="108" r="3.7" fill="#111"/><circle cx="176" cy="105" r="2.5" fill="#fff"/></g>
+    <g class="lid"><g class="lid-blink"><rect x="157" y="73" width="32" height="24" fill="#f0b58a"/><path d="M157 97h32" stroke="#5a2c18" stroke-width="3"/></g></g>
+   </g>
+   <ellipse cx="173" cy="108" rx="14" ry="11" fill="none" stroke="#5a2c18" stroke-width="2"/>
+  </g></g></g>
+  <g class="glasses" fill="none" stroke="#222" stroke-width="3"><circle cx="127" cy="108" r="19"/><circle cx="173" cy="108" r="19"/><path d="M146 108h8M108 106l-14 -2M192 106l14 -2"/></g>
+  <path d="M150 112 l-5 18 h9" fill="none" stroke="#c07e55" stroke-width="3" stroke-linecap="round"/>
+  <g class="blush" fill="#e8707a"><ellipse cx="112" cy="134" rx="10" ry="6"/><ellipse cx="188" cy="134" rx="10" ry="6"/></g>
+  <g transform="translate(150,152) scale(.82) translate(-150,-152)"><g id="mouth" transform="translate(150,152)">
+  <g class="m m-neutral"><path d="M-14 0 Q0 4 14 0" fill="none" stroke="#6d2b33" stroke-width="5" stroke-linecap="round"/></g>
+  <g class="m m-smile"><path d="M-22 -4 Q0 18 22 -4" fill="none" stroke="#6d2b33" stroke-width="5" stroke-linecap="round"/></g>
+  <g class="m m-grin"><path d="M-24 -6 Q0 -2 24 -6 Q18 22 0 22 Q-18 22 -24 -6Z" fill="#4a1820"/><path d="M-19 -5 Q0 -1 19 -5 L17 2 Q0 5 -17 2Z" fill="#fff"/></g>
+  <g class="m m-o"><ellipse cx="0" cy="6" rx="10" ry="13" fill="#4a1820"/></g>
+  <g class="m m-soft"><path d="M-18 -1 Q0 10 18 -1" fill="none" stroke="#6d2b33" stroke-width="5" stroke-linecap="round"/></g>
+  <g class="m m-worry"><path d="M-18 4 Q-9 -5 0 3 T18 2" fill="none" stroke="#6d2b33" stroke-width="5" stroke-linecap="round"/></g>
+  <g class="m m-frown"><path d="M-18 9 Q0 -9 18 9" fill="none" stroke="#6d2b33" stroke-width="5" stroke-linecap="round"/></g>
+  <g class="m m-grit"><rect x="-18" y="-4" width="36" height="14" rx="5" fill="#fff" stroke="#6d2b33" stroke-width="4"/><path d="M-6 -4V10M6 -4V10M-18 3H18" stroke="#6d2b33" stroke-width="2"/></g>
+  <g class="m m-smirk"><path d="M-16 3 Q4 10 20 -8" fill="none" stroke="#6d2b33" stroke-width="5" stroke-linecap="round"/></g>
+  <g class="m m-talk"><g class="talk"><ellipse cx="0" cy="4" rx="13" ry="10" fill="#4a1820"/><ellipse cx="0" cy="9" rx="7" ry="3" fill="#e8707a"/></g></g>
+</g></g>
+ </g>
+</g>
+<g class="mark mark-screen"><rect x="248" y="112" width="42" height="30" rx="4" fill="#26304d" stroke="#8fb4ff" stroke-width="3"/><path d="M260 150h18" stroke="#8fb4ff" stroke-width="4"/></g>
+<g class="mark mark-notes"><rect x="4" y="300" width="36" height="46" rx="4" fill="#fff6d8"/><path d="M10 312h24M10 322h24M10 332h15" stroke="#8a7a45" stroke-width="3"/></g>
+<g class="ind ind-listening" fill="none" stroke="#7ee0c3" stroke-width="5" stroke-linecap="round"><path d="M38 118q-16 22 0 44"/><path d="M22 104q-28 36 0 72"/></g>
+<g class="ind ind-thinking" fill="#cfd6ff"><circle class="dot" cx="226" cy="62" r="5"/><circle class="dot" cx="246" cy="44" r="8"/><circle class="dot" cx="272" cy="24" r="11"/></g>
+</svg>

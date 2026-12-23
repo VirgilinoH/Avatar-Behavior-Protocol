@@ -1,0 +1,222 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://abp.dev/schemas/abp-v1.schema.json",
+  "title": "Avatar Behavior Protocol (ABP) v1.0 Wire & Manifest Schema",
+  "description": "Canonical JSON Schema for ABP-0006/0019 Manifests, ABP-0018 Discovery, and ABP-0017 Wire Messages.",
+  "$defs": {
+    "Envelope": {
+      "type": "object",
+      "required": ["abp", "id", "family", "type", "seq", "ts"],
+      "additionalProperties": true,
+      "properties": {
+        "abp": { "type": "string", "minLength": 1 },
+        "id": { "type": "string", "minLength": 1 },
+        "session": { "type": "string", "minLength": 1 },
+        "family": {
+          "type": "string",
+          "enum": ["request", "response", "error", "event", "control"]
+        },
+        "type": { "type": "string", "minLength": 1 },
+        "seq": { "type": "integer", "minimum": 1 },
+        "ts": { "type": "string", "format": "date-time" },
+        "correl": { "type": "string", "minLength": 1 },
+        "idem": { "type": "string", "minLength": 1 },
+        "auth": { "type": "object" },
+        "body": { "type": "object" }
+      }
+    },
+    "CapabilityDecl": {
+      "type": "object",
+      "required": ["name", "version", "availability", "params"],
+      "additionalProperties": true,
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "availability": { "type": "string", "minLength": 1 },
+        "params": {
+          "type": "object",
+          "properties": {
+            "descriptions": {
+              "type": "object",
+              "additionalProperties": { "type": "string", "minLength": 1, "maxLength": 200 }
+            }
+          }
+        }
+      }
+    },
+    "AvatarManifest": {
+      "type": "object",
+      "required": ["identity", "version", "capabilities", "states"],
+      "additionalProperties": true,
+      "properties": {
+        "identity": {
+          "type": "object",
+          "required": ["avatarId", "name", "publisher"],
+          "additionalProperties": true,
+          "properties": {
+            "avatarId": { "type": "string", "minLength": 1 },
+            "name": { "type": "string", "minLength": 1 },
+            "profile": {
+              "type": "string",
+              "enum": [
+                "tier-1-minimal",
+                "tier-2-expressive",
+                "tier-3-gestural",
+                "tier-4-full"
+              ]
+            },
+            "description": { "type": "string" },
+            "publisher": { "type": "string", "minLength": 1 }
+          }
+        },
+        "version": {
+          "type": "object",
+          "required": ["manifestVersion", "protocolVersions"],
+          "additionalProperties": true,
+          "properties": {
+            "manifestVersion": { "type": "string", "minLength": 1 },
+            "protocolVersions": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "capabilities": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/CapabilityDecl" }
+        },
+        "states": {
+          "type": "object",
+          "required": ["basic"],
+          "additionalProperties": true,
+          "properties": {
+            "basic": {
+              "type": "array",
+              "minItems": 4,
+              "items": { "type": "string" }
+            },
+            "additional": { "type": "array" },
+            "episodeAdmissibility": { "type": "object" }
+          }
+        }
+      }
+    },
+    "DiscoveryListing": {
+      "type": "object",
+      "required": ["avatars"],
+      "additionalProperties": true,
+      "properties": {
+        "avatars": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["avatarId", "manifest", "bindings"],
+            "additionalProperties": true,
+            "properties": {
+              "avatarId": { "type": "string", "minLength": 1 },
+              "profile": {
+                "type": "string",
+                "enum": [
+                  "tier-1-minimal",
+                  "tier-2-expressive",
+                  "tier-3-gestural",
+                  "tier-4-full"
+                ]
+              },
+              "manifest": { "type": "string", "minLength": 1 },
+              "bindings": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "required": ["binding", "subprotocol", "url"],
+                  "properties": {
+                    "binding": { "type": "string" },
+                    "subprotocol": { "type": "string" },
+                    "url": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "IntentBody": {
+      "type": "object",
+      "required": ["target"],
+      "additionalProperties": true,
+      "properties": {
+        "target": {
+          "type": "string",
+          "enum": ["state", "episode", "modulation", "composite"]
+        },
+        "state": { "type": "string" },
+        "episode": {
+          "type": "object",
+          "required": ["kind", "name"],
+          "properties": {
+            "kind": { "type": "string", "enum": ["expression", "gesture"] },
+            "name": { "type": "string", "minLength": 1 }
+          }
+        },
+        "emotion": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["quality", "intensity"],
+            "properties": {
+              "quality": { "type": "string", "minLength": 1 },
+              "intensity": {
+                "type": "string",
+                "enum": ["subtle", "moderate", "strong"]
+              }
+            }
+          }
+        },
+        "attention": {
+          "type": "object",
+          "required": ["target"],
+          "properties": { "target": { "type": "string", "minLength": 1 } }
+        },
+        "presence": { "type": "string" },
+        "priority": {
+          "type": "string",
+          "enum": ["background", "normal", "urgent"]
+        },
+        "validityMs": { "type": "number" },
+        "parts": { "type": "array" }
+      }
+    },
+    "ErrorBody": {
+      "type": "object",
+      "required": ["category", "code", "codeName", "severity", "recovery", "detail"],
+      "additionalProperties": true,
+      "properties": {
+        "category": { "type": "string", "minLength": 1 },
+        "code": { "type": "integer", "minimum": 1000 },
+        "codeName": { "type": "string", "minLength": 1 },
+        "severity": { "type": "string", "enum": ["message", "session", "endpoint"] },
+        "recovery": { "type": "string", "enum": ["retryable", "correctable", "terminal"] },
+        "detail": { "type": "string" }
+      }
+    },
+    "IntentOutcomeBody": {
+      "type": "object",
+      "required": ["intent", "outcome", "cause"],
+      "additionalProperties": true,
+      "properties": {
+        "intent": { "type": "string", "minLength": 1 },
+        "outcome": {
+          "type": "string",
+          "enum": ["accepted", "adapted", "degraded", "refused", "expired"]
+        },
+        "cause": { "type": "string" },
+        "refusalCategory": { "type": "string" },
+        "delta": { "type": "string" },
+        "detail": { "type": "string" }
+      }
+    }
+  }
+}

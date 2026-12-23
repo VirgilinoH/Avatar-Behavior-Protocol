@@ -1,0 +1,162 @@
+/* Playground ABP: a animação vem só de atributos data-* gravados a partir dos eventos do runtime. */
+* { box-sizing: border-box; margin: 0; }
+body { background: #11131b; color: #e8eaf2; font: 14px/1.45 system-ui, sans-serif; padding: 16px; }
+h1 { font-size: 18px; }
+.sub { color: #8d93a8; margin-bottom: 12px; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 800px) { .cards { grid-template-columns: 1fr; } }
+.card { background: #191c28; border: 1px solid #2f354d; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.card h2 { font-size: 15px; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+.card h2 small { color: #8d93a8; font-weight: 400; }
+.conn { font-size: 12px; color: #2ecc71; }
+.card.off .conn { color: #e74c3c; }
+.card.off .stage { filter: grayscale(1); opacity: .35; }
+.stage { display: flex; justify-content: center; }
+.stage svg { width: 100%; max-width: 300px; height: auto; }
+.meta { font-size: 12px; color: #8d93a8; }
+.meta b { color: #c6cbe0; font-weight: 600; }
+.outcome { font-size: 12px; border-radius: 6px; padding: 6px 8px; background: #222638; min-height: 46px; }
+.outcome.ok { border-left: 3px solid #2ecc71; }
+.outcome.no { border-left: 3px solid #e74c3c; background: #2d1f27; }
+.panel { background: #191c28; border: 1px solid #2f354d; border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.row > span.label { width: 90px; color: #2aa198; font-weight: 700; font-size: 12px; }
+button, select, input { font: inherit; font-size: 12px; background: #222638; color: #e8eaf2; border: 1px solid #2f354d; border-radius: 6px; padding: 5px 10px; }
+button { cursor: pointer; font-weight: 600; }
+button:hover { border-color: #2aa198; }
+#text { flex: 1; min-width: 200px; }
+#bubble { min-height: 22px; font-size: 15px; }
+
+/* ---- bases ---- */
+svg { --i: 1; }
+svg[data-intensity="subtle"] { --i: .5; }
+svg[data-intensity="strong"] { --i: 1.6; }
+.skin { fill: #63d2c6; transition: fill .4s; }
+.blob, .eye-emo, .blink, .lid, .lid-blink, .talk, .dot, .breathe { transform-box: fill-box; transform-origin: center; }
+.blob { transform-origin: 50% 100%; }
+.blob, .eye-emo, .lid, .pupil, .brow, .head, .upper, .fore, .hand, .shoulder-move { transition: transform .35s ease; }
+.brow { transform-box: fill-box; transform-origin: center; }
+.head { transform-origin: 150px 200px; }
+.breathe { animation: breathe 3.6s ease-in-out infinite; }
+.blink { animation: blink 4.2s infinite; }
+.lid-blink { animation: lidblink 4.6s infinite; }
+@keyframes breathe { 50% { transform: translateY(-4px) scale(1.008); } }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 96% { transform: scaleY(.08); } }
+@keyframes lidblink { 0%, 92%, 100% { transform: translateY(0); } 95% { transform: translateY(100%); } }
+.ind, .mark, .tear, .blush, .m, .hand-point { opacity: 0; transition: opacity .25s; }
+.m-neutral { opacity: 1; }
+
+/* ---- estados ---- */
+svg[data-state="listening"] .ind-listening { opacity: 1; animation: pulse 1.2s infinite; }
+svg[data-state="listening"] .head { transform: rotate(-5deg) translateY(4px); }
+svg[data-state="listening"] .blob { transform: rotate(-7deg); }
+svg[data-state="thinking"] .ind-thinking { opacity: 1; }
+svg[data-state="thinking"] .dot { animation: pulse .9s infinite; }
+svg[data-state="thinking"] .dot:nth-child(2) { animation-delay: .2s; }
+svg[data-state="thinking"] .dot:nth-child(3) { animation-delay: .4s; }
+svg[data-state="thinking"] .head { transform: rotate(6deg); }
+svg[data-state="thinking"] .blob { transform: rotate(6deg) scaleY(.96); }
+svg[data-state="thinking"] .blob #eyes { transform: translate(7px, -10px); }
+.blob #eyes { transition: transform .35s; }
+svg[data-state="thinking"] .pupil { transform: translate(5px, -5px); }
+@keyframes pulse { 50% { opacity: .25; } }
+
+/* ---- emoções (a última da lista ativa) ---- */
+svg[data-emotion] .m-neutral { opacity: 0; }
+svg[data-emotion="neutral"] .m-neutral { opacity: 1; }
+svg[data-emotion="joy"] .m-grin { opacity: 1; }
+svg[data-emotion="joy"] .skin { fill: #ffd45c; }
+svg[data-emotion="joy"] .eye-emo { transform: scaleY(calc(1 - .3 * var(--i))); }
+svg[data-emotion="joy"] .brow { transform: translateY(calc(-5px * var(--i))); }
+svg[data-emotion="joy"] .blush { opacity: calc(.4 * var(--i)); }
+svg[data-emotion="joy"] .blob { transform: scale(calc(1 + .05 * var(--i)), calc(1 - .03 * var(--i))); }
+svg[data-emotion="interest"] .m-soft { opacity: 1; }
+svg[data-emotion="interest"] .brow-r { transform: translateY(calc(-10px * var(--i))) rotate(calc(-8deg * var(--i))); }
+svg[data-emotion="interest"] .eye-emo { transform: scale(calc(1 + .14 * var(--i))); }
+svg[data-emotion="serenity"] .m-soft { opacity: 1; }
+svg[data-emotion="serenity"] .lid { transform: translateY(calc(30% * var(--i))); }
+svg[data-emotion="serenity"] .brow { transform: translateY(2px); }
+svg[data-emotion="surprise"] .m-o { opacity: 1; }
+svg[data-emotion="surprise"] .skin { fill: #c99bff; }
+svg[data-emotion="surprise"] .eye-emo { transform: scale(calc(1 + .28 * var(--i))); }
+svg[data-emotion="surprise"] .brow { transform: translateY(calc(-13px * var(--i))); }
+svg[data-emotion="surprise"] .blob { transform: scale(calc(1 - .06 * var(--i)), calc(1 + .08 * var(--i))); }
+svg[data-emotion="concern"] .m-worry { opacity: 1; }
+svg[data-emotion="concern"] .skin { fill: #f2a65a; }
+svg[data-emotion="concern"] .brow-l { transform: translateY(-4px) rotate(calc(-16deg * var(--i))); }
+svg[data-emotion="concern"] .brow-r { transform: translateY(-4px) rotate(calc(16deg * var(--i))); }
+svg[data-emotion="concern"] .eye-emo { transform: scale(.92); }
+svg[data-emotion="concern"] .blob { transform: skewX(calc(-5deg * var(--i))); }
+svg[data-emotion="sadness"] .m-frown { opacity: 1; }
+svg[data-emotion="sadness"] .skin { fill: #6f8fc9; }
+svg[data-emotion="sadness"] .tear { opacity: 1; }
+svg[data-emotion="sadness"] .lid { transform: translateY(calc(34% * var(--i))); }
+svg[data-emotion="sadness"] .brow-l { transform: rotate(calc(-22deg * var(--i))); }
+svg[data-emotion="sadness"] .brow-r { transform: rotate(calc(22deg * var(--i))); }
+svg[data-emotion="sadness"] .blob { transform: scale(calc(1 + .07 * var(--i)), calc(1 - .1 * var(--i))); }
+svg[data-emotion="sadness"] .eye-emo { transform: translateY(5px) scaleY(.8); }
+svg[data-emotion="frustration"] .m-grit { opacity: 1; }
+svg[data-emotion="frustration"] .brow-l { transform: translateY(5px) rotate(calc(18deg * var(--i))); }
+svg[data-emotion="frustration"] .brow-r { transform: translateY(5px) rotate(calc(-18deg * var(--i))); }
+svg[data-emotion="frustration"] .lid { transform: translateY(calc(22% * var(--i))); }
+svg[data-emotion="frustration"] .blush { opacity: calc(.6 * var(--i)); }
+
+/* ---- fala: a boca articula e cobre a boca da emoção ---- */
+svg[data-state="speaking"] .m { opacity: 0; }
+svg[data-state="speaking"] .m-talk { opacity: 1; }
+.talk { animation: talk .34s ease-in-out infinite alternate; }
+@keyframes talk { from { transform: scaleY(.25); } to { transform: scaleY(1.05) scaleX(.85); } }
+
+/* ---- atenção ---- */
+svg[data-attention="interlocutor"] .pupil { transform: none; }
+svg[data-attention="diffuse"] .pupil { animation: drift 7s ease-in-out infinite; }
+svg[data-state="thinking"][data-attention="diffuse"] .pupil { animation: none; }
+@keyframes drift { 0%, 100% { transform: translate(-4px, 1px); } 33% { transform: translate(5px, -2px); } 66% { transform: translate(1px, 3px); } }
+svg[data-attention="screen"] .pupil { transform: translate(9px, -1px); }
+svg[data-attention="screen"] .head { transform: rotate(3deg) translateX(7px); }
+svg[data-attention="screen"] .mark-screen { opacity: 1; }
+svg[data-attention="notes"] .pupil { transform: translate(-8px, 6px); }
+svg[data-attention="notes"] .head { transform: rotate(-4deg) translate(-6px, 7px); }
+svg[data-attention="notes"] .mark-notes { opacity: 1; }
+
+/* ---- expressões (episódio: sobrepõe a emoção) ---- */
+svg[data-expression] .m { opacity: 0 !important; }
+svg[data-expression="smile"] .m-smile { opacity: 1 !important; }
+svg[data-expression="smile"] .eye-emo { transform: scaleY(.45); }
+svg[data-expression="smile"] .blush { opacity: .7; }
+svg[data-expression="surprise"] .m-o { opacity: 1 !important; }
+svg[data-expression="surprise"] .eye-emo { transform: scale(1.4); }
+svg[data-expression="surprise"] .brow { transform: translateY(-17px); }
+svg[data-expression="surprise"] .lid { transform: none; }
+svg[data-expression="greeting"] .m-grin { opacity: 1 !important; }
+svg[data-expression="greeting"] .brow { animation: browflash .5s ease-in-out 3; }
+svg[data-expression="greeting"] .head { animation: bow 1.4s ease-in-out; }
+svg[data-expression="wink"] .m-smirk { opacity: 1 !important; }
+svg[data-expression="wink"] .eye-r .eye-emo { transform: scaleY(.1); }
+svg[data-expression="wink"] .brow-l { transform: translateY(-9px); }
+@keyframes browflash { 50% { transform: translateY(-12px); } }
+@keyframes bow { 40% { transform: translateY(14px); } }
+
+/* ---- braços e gestos (ângulo negativo abre o braço direito; positivo, o esquerdo) ---- */
+.upper-l { transform: rotate(14deg); }
+.upper-r { transform: rotate(-14deg); }
+.fore-l { transform: rotate(-6deg); }
+.fore-r { transform: rotate(6deg); }
+svg[data-gesture="wave"] .upper-r { transform: rotate(-112deg); }
+svg[data-gesture="wave"] .fore-r { animation: wave .45s ease-in-out infinite alternate; }
+@keyframes wave { from { transform: rotate(-35deg); } to { transform: rotate(-95deg); } }
+svg[data-gesture="point"] .upper-r { transform: rotate(-96deg); }
+svg[data-gesture="point"] .fore-r { transform: rotate(4deg); }
+svg[data-gesture="point"] .hand-r .hand-open { opacity: 0; }
+svg[data-gesture="point"] .hand-r .hand-point { opacity: 1; }
+svg[data-gesture="nod"] .head { animation: nod .5s ease-in-out 4; }
+@keyframes nod { 50% { transform: translateY(16px) scaleY(.95); } }
+svg[data-gesture="tilt"] .head { transform: rotate(18deg); }
+svg[data-gesture="shrug"] .upper-l { transform: rotate(45deg); }
+svg[data-gesture="shrug"] .upper-r { transform: rotate(-45deg); }
+svg[data-gesture="shrug"] .fore-l { transform: rotate(75deg); }
+svg[data-gesture="shrug"] .fore-r { transform: rotate(-75deg); }
+svg[data-gesture="shrug"] .shoulder-move { transform: translateY(-12px); }
+svg[data-gesture="shrug"] .head { transform: translateY(6px) rotate(-6deg); }
+
+@media (prefers-reduced-motion: reduce) { .breathe { animation: none; } }

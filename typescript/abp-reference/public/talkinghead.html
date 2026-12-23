@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avatar Behavior Protocol — Aria on TalkingHead</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #16181d; color: #e8e8ec; font: 14px system-ui, sans-serif; }
+  #avatar { width: 100%; height: 100%; }
+  #status { position: fixed; left: 12px; bottom: 12px; white-space: pre-wrap; max-width: 90%; }
+</style>
+<!-- Versões fixas. O TalkingHead e o three.js vêm do CDN; nada deles fica no repositório. -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js/+esm",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/",
+  "talkinghead": "https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@1.8.2/modules/talkinghead.mjs"
+} }
+</script>
+</head>
+<body>
+<div id="avatar"></div>
+<div id="status" role="status">Carregando…</div>
+<script type="module">
+  import { createTalkingHeadAdapter } from "./abp-talkinghead.js";
+
+  const status = document.getElementById("status");
+  const say = (text) => { status.textContent = text; };
+  const params = new URLSearchParams(location.search);
+  const glb = params.get("glb");
+
+  // Canal de visualização interno do runtime (fora do ABP): { kind, snapshot, event? }.
+  function connect(adapter) {
+    const protocol = location.protocol === "https:" ? "wss:" : "ws:";
+    const ws = new WebSocket(`${protocol}//${location.host}/view?avatar=aria`);
+    ws.onopen = () => say("Conectado ao runtime (avatar aria).");
+    ws.onmessage = ({ data }) => {
+      const msg = JSON.parse(data);
+      if (msg.kind !== "snapshot") return;
+      // Estado e humor vêm sempre do snapshot (cobre a conexão inicial e uma sessão nova);
+      // o adaptador ignora repetições. Episódios vêm do evento.
+      adapter.handle({ type: "state.changed", body: { to: msg.snapshot.state } });
+      adapter.handle({ type: "modulation.emotion", body: { active: msg.snapshot.emotions } });
+      if (msg.event?.type.startsWith("episode.")) adapter.handle(msg.event);
+    };
+    ws.onclose = () => {
+      say("Desconectado. Tentando de novo…");
+      setTimeout(() => connect(adapter), 2000);
+    };
+  }
+
+  async function main() {
+    if (!glb) {
+      say("Informe o avatar na URL: talkinghead.html?glb=<URL de um GLB compatível com o TalkingHead>");
+      return;
+    }
+    const { TalkingHead } = await import("talkinghead");
+    const head = new TalkingHead(document.getElementById("avatar"), {
+      lipsyncModules: ["en"],
+      cameraView: "upper",
+    });
+    await head.showAvatar({ url: glb, body: params.get("body") === "M" ? "M" : "F", avatarMood: "neutral", lipsyncLang: "en" });
+    window.head = head; // para o host ligar o áudio (speakAudio/streamAudio)
+    connect(createTalkingHeadAdapter(head));
+  }
+
+  main().catch((error) => say(`Falha ao carregar o avatar: ${error.message}`));
+</script>
+</body>
+</html>

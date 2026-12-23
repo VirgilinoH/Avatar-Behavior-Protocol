@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avatar Behavior Protocol — Inspector (protocol &amp; wire debugger)</title>
+<style>
+  :root {
+    --bg: #11131b; --panel: #191c28; --panel2: #222638; --text: #e8eaf2;
+    --muted: #8d93a8; --accent: #5b8def; --teal: #2aa198; --warn: #f39c12;
+    --err: #e74c3c; --ok: #2ecc71; --border: #2f354d;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 13px/1.45 system-ui, sans-serif;
+    display: flex; flex-direction: column; height: 100vh;
+  }
+  header {
+    padding: 10px 16px; border-bottom: 1px solid var(--border);
+    background: var(--panel); display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 15px; margin-right: 6px; }
+  input, select, textarea {
+    background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 8px; font: 12px ui-monospace, monospace;
+  }
+  input:focus, select:focus, textarea:focus { outline: 1px solid var(--accent); }
+  button {
+    background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 10px; font: 12px system-ui, sans-serif;
+    font-weight: 600; cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  button:hover:not(:disabled) { border-color: var(--teal); }
+  button:disabled { opacity: 0.4; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.warn { border-color: var(--warn); color: var(--warn); }
+  button.danger { border-color: var(--err); color: var(--err); }
+
+  .status-pill {
+    margin-left: auto; display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--muted);
+    background: var(--bg); padding: 4px 10px; border-radius: 14px; border: 1px solid var(--border);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--err); }
+  .dot.active { background: var(--ok); }
+  .dot.suspended { background: var(--warn); }
+
+  main { flex: 1; display: grid; grid-template-columns: 1.05fr 1.15fr; min-height: 0; }
+  .pane { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; padding: 14px; gap: 12px; }
+  .pane-right { border-left: 1px solid var(--border); padding: 0; overflow: hidden; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700;
+  }
+  .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+  .cap-group { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; border-top: 1px solid var(--border); }
+  .cap-title { font-size: 11px; color: var(--teal); font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+
+  .preview-wrap { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .meta-grid { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-size: 12px; }
+  .meta-grid span:nth-child(odd) { color: var(--muted); }
+  .meta-grid code { font-family: ui-monospace, monospace; color: #a5b4fc; word-break: break-all; }
+
+  .log-bar {
+    padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--panel);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  #wirelog {
+    flex: 1; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;
+    font: 11px/1.45 ui-monospace, monospace;
+  }
+  .frame {
+    background: var(--panel); border: 1px solid var(--border); border-left-width: 3px;
+    border-radius: 6px; padding: 7px 9px;
+  }
+  .frame.out { border-left-color: var(--accent); }
+  .frame.in { border-left-color: var(--teal); }
+  .frame.err { border-left-color: var(--err); }
+  .frame-meta { display: flex; gap: 8px; color: var(--muted); margin-bottom: 4px; font-size: 11px; }
+  .frame-meta b { color: var(--text); }
+  .frame pre { white-space: pre-wrap; word-break: break-word; color: #cbd5e1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Avatar Behavior Protocol · Inspector</h1>
+  <input id="url-input" style="width:220px" aria-label="Discovery Base URL">
+  <button id="btn-discover">Discover</button>
+  <select id="avatar-select" style="min-width:170px"></select>
+  <button id="btn-connect" class="primary" disabled>Connect</button>
+  <button id="btn-suspend" class="warn" disabled>Suspend (drop WS)</button>
+  <button id="btn-resume" disabled>Resume</button>
+  <button id="btn-ping" disabled>Ping</button>
+  <button id="btn-bye" class="danger" disabled>Bye</button>
+  <div class="status-pill"><span id="dot" class="dot"></span><span id="phase-label">disconnected</span></div>
+</header>
+
+<main>
+  <section class="pane">
+    <div class="card">
+      <div class="card-head"><span>Session</span><span id="profile-label">—</span></div>
+      <div class="preview-wrap">
+        <div class="meta-grid">
+          <span>sessionId</span><code id="m-session">—</code>
+          <span>resumeToken</span><code id="m-token">—</code>
+          <span>vigentSet</span><code id="m-caps">—</code>
+          <span>state</span><code id="m-state">—</code>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span>Negotiated Capability Controls</span>
+        <span style="font-weight:400">Generated dynamically from <code>vigentSet</code></span>
+      </div>
+      <div id="controls-empty" style="color:var(--muted)">Discover and connect to an avatar to populate controls.</div>
+      <div id="controls-root"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><span>Raw Intent Sender (ABP-0008 / Idempotency)</span></div>
+      <div class="row">
+        <input id="raw-idem" placeholder="optional idem key (e.g. k-1)" style="flex:1">
+        <button id="btn-send-raw" disabled>Send Intent</button>
+      </div>
+      <textarea id="raw-body" rows="4">{ "target": "modulation", "emotion": [{ "quality": "joy", "intensity": "moderate" }] }</textarea>
+    </div>
+  </section>
+
+  <section class="pane pane-right">
+    <div class="log-bar">
+      <span style="font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700">
+        Wire Inspector (<code>abp.v1</code> JSON frames)
+      </span>
+      <button id="btn-clear">Clear</button>
+    </div>
+    <div id="wirelog"></div>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+$("url-input").value = window.location.origin;
+
+let discovered = [];
+let ws = null;
+let seq = 0;
+let sessionId = null;
+let resumeToken = null;
+let vigentSet = null;
+let phase = "disconnected";
+let currentAvatarId = "aria";
+
+function setPhase(next) {
+  phase = next;
+  $("phase-label").textContent = next;
+  $("dot").className = "dot" + (next === "active" ? " active" : next === "suspended" ? " suspended" : "");
+  const isActive = next === "active";
+  $("btn-connect").disabled = !discovered.length || isActive;
+  $("btn-suspend").disabled = !isActive;
+  $("btn-resume").disabled = !(next === "suspended" && sessionId && resumeToken);
+  $("btn-ping").disabled = !isActive;
+  $("btn-bye").disabled = !isActive;
+  $("btn-send-raw").disabled = !isActive;
+}
+
+function logFrame(dir, env) {
+  const log = $("wirelog");
+  const div = document.createElement("div");
+  const cls = env.family === "error" ? "err" : dir === "OUT" ? "out" : "in";
+  div.className = `frame ${cls}`;
+  const arrow = dir === "OUT" ? "OUT →" : "IN ←";
+  div.innerHTML = `
+    <div class="frame-meta">
+      <b>${arrow} ${env.family}/${env.type}</b>
+      <span>seq=${env.seq}</span>
+      <span>id=${env.id}</span>
+      <span>${(env.ts || "").slice(11, 23)}</span>
+    </div>
+    <pre></pre>
+  `;
+  div.querySelector("pre").textContent = JSON.stringify(env, null, 2);
+  log.appendChild(div);
+  while (log.childElementCount > 120) log.firstChild.remove();
+  log.scrollTop = log.scrollHeight;
+}
+
+function sendMsg(family, type, body, idem) {
+  if (!ws || ws.readyState !== WebSocket.OPEN) return;
+  const env = {
+    abp: "1.0",
+    id: `i-${Math.random().toString(16).slice(2, 10)}`,
+    family,
+    type,
+    seq: ++seq,
+    ts: new Date().toISOString(),
+  };
+  if (sessionId && !(family === "control" && type === "hello")) env.session = sessionId;
+  if (body !== undefined) env.body = body;
+  if (idem) env.idem = idem;
+  logFrame("OUT", env);
+  ws.send(JSON.stringify(env));
+}
+
+function sendIntent(body, idem) {
+  sendMsg("request", "intent", body, idem || undefined);
+}
+
+function renderDynamicControls(vs) {
+  const root = $("controls-root");
+  root.innerHTML = "";
+  if (!vs) {
+    $("controls-empty").style.display = "block";
+    return;
+  }
+  $("controls-empty").style.display = "none";
+
+  // 1. States
+  const states = vs.states?.basic || [];
+  if (states.length) {
+    const g = document.createElement("div");
+    g.className = "cap-group";
+    g.innerHTML = `<div class="cap-title"><span>Basic States</span></div><div class="row"></div>`;
+    const row = g.querySelector(".row");
+    for (const st of states) {
+      const b = document.createElement("button");
+      b.textContent = st;
+      b.onclick = () => sendIntent({ target: "state", state: st });
+      row.appendChild(b);
+    }
+    root.appendChild(g);
+  }
+
+  const byName = Object.fromEntries((vs.capabilities || []).map((c) => [c.name, c.params || {}]));
+
+  // 2. Emotions
+  if (byName.emotion) {
+    const qualities = byName.emotion.qualities || [];
+    const g = document.createElement("div");
+    g.className = "cap-group";
+    g.innerHTML = `
+      <div class="cap-title">
+        <span>Emotion (${byName.emotion.vocabulary || "declared"})</span>
+        <select id="emo-intensity">
+          <option value="subtle">subtle</option>
+          <option value="moderate" selected>moderate</option>
+          <option value="strong">strong</option>
+        </select>
+      </div>
+      <div class="row"></div>
+    `;
+    const row = g.querySelector(".row");
+    for (const q of qualities) {
+      const b = document.createElement("button");
+      b.textContent = q;
+      b.onclick = () => {
+        const intensity = g.querySelector("#emo-intensity").value;
+        sendIntent({ target: "modulation", emotion: [{ quality: q, intensity }] });
+      };
+      row.appendChild(b);
+    }
+    root.appendChild(g);
+  }
+
+  // 3. Expressions
+  if (byName.expression) {
+    const rep = byName.expression.repertoire || [];
+    const g = document.createElement("div");
+    g.className = "cap-group";
+    g.innerHTML = `<div class="cap-title"><span>Expressions (episode)</span></div><div class="row"></div>`;
+    const row = g.querySelector(".row");
+    for (const name of rep) {
+      const b = document.createElement("button");
+      b.textContent = name;
+      b.onclick = () => sendIntent({ target: "episode", episode: { kind: "expression", name }, priority: "normal" });
+      row.appendChild(b);
+    }
+    root.appendChild(g);
+  }
+
+  // 4. Gestures
+  if (byName.gesture) {
+    const rep = byName.gesture.repertoire || [];
+    const g = document.createElement("div");
+    g.className = "cap-group";
+    g.innerHTML = `
+      <div class="cap-title">
+        <span>Gestures (episode)</span>
+        <select id="gest-priority">
+          <option value="background">background</option>
+          <option value="normal" selected>normal</option>
+          <option value="urgent">urgent</option>
+        </select>
+      </div>
+      <div class="row"></div>
+    `;
+    const row = g.querySelector(".row");
+    for (const name of rep) {
+      const b = document.createElement("button");
+      b.textContent = name;
+      b.onclick = () => {
+        const priority = g.querySelector("#gest-priority").value;
+        sendIntent({ target: "episode", episode: { kind: "gesture", name }, priority });
+      };
+      row.appendChild(b);
+    }
+    root.appendChild(g);
+  }
+
+  // 5. Attention
+  if (byName.attention) {
+    const targets = byName.attention.targets || [];
+    const g = document.createElement("div");
+    g.className = "cap-group";
+    g.innerHTML = `<div class="cap-title"><span>Attention</span></div><div class="row"></div>`;
+    const row = g.querySelector(".row");
+    for (const target of targets) {
+      const b = document.createElement("button");
+      b.textContent = target;
+      b.onclick = () => sendIntent({ target: "modulation", attention: { target } });
+      row.appendChild(b);
+    }
+    root.appendChild(g);
+  }
+}
+
+async function runDiscover() {
+  const base = $("url-input").value.trim().replace(/\/$/, "");
+  const res = await fetch(`${base}/.well-known/abp/avatars`);
+  const data = await res.json();
+  discovered = data.avatars || [];
+  const sel = $("avatar-select");
+  sel.innerHTML = "";
+  for (const a of discovered) {
+    const opt = document.createElement("option");
+    opt.value = a.avatarId;
+    opt.textContent = `${a.avatarId} (${a.profile || "default"})`;
+    sel.appendChild(opt);
+  }
+  if (discovered.length) {
+    syncWidgetSelection();
+    setPhase(phase === "active" ? "active" : "ready");
+  }
+}
+
+function selectedAvatar() {
+  return discovered.find((a) => a.avatarId === $("avatar-select").value) || discovered[0];
+}
+
+function syncWidgetSelection() {
+  const av = selectedAvatar();
+  if (!av) return;
+  currentAvatarId = av.avatarId;
+  $("profile-label").textContent = av.profile || "default";
+}
+
+function openSocket(isResume) {
+  const av = selectedAvatar();
+  if (!av) return;
+  const wsUrl = av.bindings[0].url;
+  if (ws) { ws.onclose = null; ws.close(); }
+  seq = 0;
+  ws = new WebSocket(wsUrl, "abp.v1");
+
+  ws.onopen = () => {
+    if (isResume) {
+      sendMsg("control", "resume", { sessionId, resumeToken });
+    } else {
+      sessionId = null;
+      resumeToken = null;
+      vigentSet = null;
+      setPhase("initializing");
+      sendMsg("control", "hello", {
+        client: "abp-inspector/1.0",
+        protocolVersions: ["1.0"],
+        nonce: Math.random().toString(16).slice(2),
+      });
+    }
+  };
+
+  ws.onmessage = (m) => {
+    const env = JSON.parse(m.data);
+    logFrame("IN", env);
+
+    if (env.family === "control" && env.type === "hello") {
+      sessionId = env.session;
+      $("m-session").textContent = sessionId || "—";
+      sendMsg("control", "negotiate", {
+        required: ["emotion"],
+        desired: ["expression", "gesture", "attention"],
+      });
+    } else if (env.family === "control" && env.type === "negotiated") {
+      vigentSet = env.body.vigentSet;
+      resumeToken = env.body.resumeToken;
+      $("m-token").textContent = resumeToken || "—";
+      $("m-caps").textContent = (vigentSet.capabilities || []).map((c) => c.name).join(", ");
+      renderDynamicControls(vigentSet);
+      setPhase("active");
+    } else if (env.family === "control" && env.type === "resumed") {
+      vigentSet = env.body.vigentSet;
+      resumeToken = env.body.resumeToken;
+      $("m-state").textContent = env.body.resync?.state || "—";
+      renderDynamicControls(vigentSet);
+      setPhase("active");
+    } else if (env.family === "event" && env.type === "session.initialized") {
+      $("m-state").textContent = env.body.initialState;
+    } else if (env.family === "event" && env.type === "state.changed") {
+      $("m-state").textContent = env.body.to;
+    } else if (env.family === "event" && env.type === "session.terminated") {
+      setPhase("terminated");
+    }
+  };
+
+  ws.onclose = () => {
+    if (phase === "active") {
+      setPhase("suspended");
+    } else if (phase !== "terminated") {
+      setPhase("disconnected");
+    }
+  };
+}
+
+$("btn-discover").onclick = () => runDiscover().catch((e) => alert(`Discovery failed: ${e}`));
+$("avatar-select").onchange = syncWidgetSelection;
+$("btn-connect").onclick = () => openSocket(false);
+$("btn-suspend").onclick = () => {
+  if (!ws) return;
+  ws.close();
+};
+$("btn-resume").onclick = () => openSocket(true);
+$("btn-ping").onclick = () => sendMsg("control", "ping");
+$("btn-bye").onclick = () => sendMsg("control", "bye", { reason: "inspector-bye" });
+$("btn-clear").onclick = () => { $("wirelog").innerHTML = ""; };
+$("btn-send-raw").onclick = () => {
+  try {
+    const body = JSON.parse($("raw-body").value);
+    const idem = $("raw-idem").value.trim();
+    sendIntent(body, idem || undefined);
+  } catch (e) {
+    alert(`Invalid JSON: ${e.message}`);
+  }
+};
+
+runDiscover().catch(() => {});
+</script>
+</body>
+</html>
