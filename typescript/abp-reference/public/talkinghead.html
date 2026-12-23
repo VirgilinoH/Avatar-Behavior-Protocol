@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,7 +20,7 @@
 </head>
 <body>
 <div id="avatar"></div>
-<div id="status" role="status">Carregando…</div>
+<div id="status" role="status">Loading…</div>
 <script type="module">
   import { createTalkingHeadAdapter } from "./abp-talkinghead.js";
 
@@ -33,7 +33,7 @@
   function connect(adapter) {
     const protocol = location.protocol === "https:" ? "wss:" : "ws:";
     const ws = new WebSocket(`${protocol}//${location.host}/view?avatar=aria`);
-    ws.onopen = () => say("Conectado ao runtime (avatar aria).");
+    ws.onopen = () => say("Connected to the runtime (avatar aria).");
     ws.onmessage = ({ data }) => {
       const msg = JSON.parse(data);
       if (msg.kind !== "snapshot") return;
@@ -44,14 +44,14 @@
       if (msg.event?.type.startsWith("episode.")) adapter.handle(msg.event);
     };
     ws.onclose = () => {
-      say("Desconectado. Tentando de novo…");
+      say("Disconnected. Retrying…");
       setTimeout(() => connect(adapter), 2000);
     };
   }
 
   async function main() {
     if (!glb) {
-      say("Informe o avatar na URL: talkinghead.html?glb=<URL de um GLB compatível com o TalkingHead>");
+      say("Pass the avatar in the URL: talkinghead.html?glb=<URL of a GLB compatible with TalkingHead>");
       return;
     }
     const { TalkingHead } = await import("talkinghead");
@@ -64,7 +64,7 @@
     connect(createTalkingHeadAdapter(head));
   }
 
-  main().catch((error) => say(`Falha ao carregar o avatar: ${error.message}`));
+  main().catch((error) => say(`Failed to load the avatar: ${error.message}`));
 </script>
 </body>
 </html>

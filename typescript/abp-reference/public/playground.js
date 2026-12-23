@@ -11,15 +11,15 @@ const el = (tag, props = {}, ...children) => {
   return node;
 };
 
-const OUTCOMES = { accepted: "aceito", adapted: "adaptado", degraded: "degradado", refused: "recusado", expired: "expirado" };
-const REASONS = { capability: "capacidade não disponível", state: "não admitido neste estado", conflict: "conflito com outro episódio" };
+const OUTCOMES = { accepted: "accepted", adapted: "adapted", degraded: "degraded", refused: "refused", expired: "expired" };
+const REASONS = { capability: "capability not available", state: "not admitted in this state", conflict: "conflicts with another episode" };
 
 /** Descrição curta de um intent para o cartão. */
 function describe(body) {
-  if (body.target === "state") return `estado ${body.state}`;
+  if (body.target === "state") return `state ${body.state}`;
   if (body.target === "episode") return `${body.episode.kind} ${body.episode.name}`;
-  if (body.emotion) return `emoção ${body.emotion[0].quality} (${body.emotion[0].intensity})`;
-  return `atenção ${body.attention.target}`;
+  if (body.emotion) return `emotion ${body.emotion[0].quality} (${body.emotion[0].intensity})`;
+  return `attention ${body.attention.target}`;
 }
 
 class AvatarSession {
@@ -32,10 +32,10 @@ class AvatarSession {
     this.pending = new Map(); // id do intent -> body, até chegar o intent.outcome
     this.card = el("article", { className: "card off", id: `card-${this.id}` });
     this.card.innerHTML = `<h2>${manifest.identity.name} <small>${manifest.identity.profile}</small></h2>
-      <div class="conn">conectando…</div><div class="stage"></div>
-      <div class="meta">Negociado: <b class="caps">-</b></div>
-      <div class="meta">Estado: <b class="st">-</b></div>
-      <div class="outcome">Nenhum intent enviado.</div>`;
+      <div class="conn">connecting…</div><div class="stage"></div>
+      <div class="meta">Negotiated: <b class="caps">-</b></div>
+      <div class="meta">State: <b class="st">-</b></div>
+      <div class="outcome">No intent sent yet.</div>`;
     this.card.querySelector(".stage").innerHTML = svgText;
     this.svg = this.card.querySelector("svg");
     $("cards").append(this.card);
@@ -67,7 +67,7 @@ class AvatarSession {
     if (event.type === "intent.outcome") {
       const { outcome, detail } = event.body;
       const ok = outcome !== "refused" && outcome !== "expired";
-      this.outcome(ok, `agente externo: ${OUTCOMES[outcome] ?? outcome}${detail && detail !== "no-op" ? ` (${detail})` : ""}`);
+      this.outcome(ok, `external agent: ${OUTCOMES[outcome] ?? outcome}${detail && detail !== "no-op" ? ` (${detail})` : ""}`);
     }
   }
 
@@ -88,7 +88,7 @@ class AvatarSession {
       this.active = false;
       this.pending.clear();
       this.card.classList.add("off");
-      this.status("desconectado, tentando reconectar…");
+      this.status("disconnected, reconnecting…");
       setTimeout(() => this.connect(), this.retry);
       this.retry = Math.min(this.retry * 2, 5000);
     };
@@ -103,7 +103,7 @@ class AvatarSession {
   }
 
   intent(body) {
-    if (!this.active) return this.outcome(false, `${describe(body)}: não enviado (desconectado)`);
+    if (!this.active) return this.outcome(false, `${describe(body)}: not sent (disconnected)`);
     this.pending.set(this.send("request", "intent", body), body);
   }
 
@@ -121,7 +121,7 @@ class AvatarSession {
     this.active = true;
     this.retry = 500;
     this.card.classList.remove("off");
-    this.status("conectado");
+    this.status("connected");
     this.card.querySelector(".caps").textContent = vigentSet.capabilities.map((c) => c.name).join(", ");
   }
 
@@ -207,7 +207,7 @@ const vocab = {
   targets: params("attention", "targets"),
 };
 
-const intensity = el("select", { id: "intensity", ariaLabel: "Intensidade da emoção" });
+const intensity = el("select", { id: "intensity", ariaLabel: "Emotion intensity" });
 for (const level of ["subtle", "moderate", "strong"]) intensity.append(el("option", { value: level, textContent: level }));
 intensity.value = "moderate";
 
@@ -222,12 +222,12 @@ function group(label, kind, names, toBody, extra) {
   $("controls").append(row);
 }
 const episode = (kind) => (name) => ({ target: "episode", episode: { kind, name }, priority: "normal" });
-group("Estado", "state", vocab.states, (state) => ({ target: "state", state }));
-group("Emoção", "emotion", vocab.emotions, (quality) => ({ target: "modulation", emotion: [{ quality, intensity: intensity.value }] }), intensity);
-group("Expressão", "expression", vocab.expressions, episode("expression"));
-group("Gesto", "gesture", vocab.gestures, episode("gesture"));
-group("Atenção", "attention", vocab.targets, (target) => ({ target: "modulation", attention: { target } }));
-$("tags").textContent = "Tags aceitas: " + [...vocab.emotions, ...vocab.expressions, ...vocab.gestures].map((n) => `<${n}>`).join(" ") + " (emoções aceitam :subtle, :moderate, :strong)";
+group("State", "state", vocab.states, (state) => ({ target: "state", state }));
+group("Emotion", "emotion", vocab.emotions, (quality) => ({ target: "modulation", emotion: [{ quality, intensity: intensity.value }] }), intensity);
+group("Expression", "expression", vocab.expressions, episode("expression"));
+group("Gesture", "gesture", vocab.gestures, episode("gesture"));
+group("Attention", "attention", vocab.targets, (target) => ({ target: "modulation", attention: { target } }));
+$("tags").textContent = "Accepted tags: " + [...vocab.emotions, ...vocab.expressions, ...vocab.gestures].map((n) => `<${n}>`).join(" ") + " (emotions accept :subtle, :moderate, :strong)";
 
 // ---- roteiros: um novo cancela o anterior ----
 let run = 0;

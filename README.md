@@ -10,7 +10,7 @@ The **Avatar Behavior Protocol** is an open wire protocol that lets an AI system
 digital avatar *how it should behave*: its state (listening, thinking, speaking), its
 emotions, its gestures and expressions, and where its attention goes.
 
-![The three reference avatars in the playground: Pingo, Lia and Zeca](docs/img/avatars-playground.png)
+![Pingo, Lia and Zeca receive the same intents: Pingo refuses the gesture, Zeca waves](docs/img/demo.gif)
 
 > **Status: draft.** The protocol and the reference runtime work and are covered by unit
 > tests and a conformance suite. Parts of the design are not validated yet. See

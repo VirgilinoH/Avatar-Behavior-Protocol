@@ -175,17 +175,17 @@ const cap = (name: string, params: Record<string, unknown>, availability = "alwa
 const CORE_8 = ["neutral", "joy", "interest", "serenity", "surprise", "concern", "sadness", "frustration"];
 // ABP-0006 §3.3.1 — descrições da intenção comunicativa (quando usar), não da animação.
 const EXPRESSION_DESCRIPTIONS = {
-  greeting: "Cumprimento facial de chegada. Para receber alguém ou abrir a conversa.",
-  smile: "Sorriso aberto e acolhedor. Para mostrar simpatia ou concordância leve.",
-  surprise: "Olhos e sobrancelhas arregalados. Para reagir a algo inesperado.",
-  wink: "Piscadela de cumplicidade. Para sinalizar brincadeira compartilhada ou confirmar algo em tom leve.",
+  greeting: "Facial greeting on arrival. To welcome someone or open the conversation.",
+  smile: "Open, welcoming smile. To show warmth or light agreement.",
+  surprise: "Wide eyes and raised eyebrows. To react to something unexpected.",
+  wink: "Knowing wink. To signal a shared joke or confirm something in a light tone.",
 };
 const GESTURE_DESCRIPTIONS = {
-  wave: "Aceno de mão. Para cumprimentar à distância ou se despedir informalmente.",
-  point: "Apontar com o braço. Para direcionar a atenção do interlocutor a algo na tela ou no ambiente.",
-  nod: "Aceno afirmativo com a cabeça. Para concordar ou confirmar que entendeu.",
-  tilt: "Inclinação curiosa da cabeça. Para demonstrar interesse ou pedir que o interlocutor continue.",
-  shrug: "Encolher de ombros. Para expressar que não sabe, indiferença ou falta de resposta.",
+  wave: "Hand wave. To greet from a distance or say informal goodbye.",
+  point: "Point with the arm. To direct the interlocutor's attention to something on screen or in the room.",
+  nod: "Affirmative head nod. To agree or confirm understanding.",
+  tilt: "Curious head tilt. To show interest or invite the interlocutor to continue.",
+  shrug: "Shrug. To express not knowing, indifference or having no answer.",
 };
 const PLAYGROUND_FACE = [
   cap("emotion", { vocabulary: "abp-core-8", qualities: CORE_8 }),

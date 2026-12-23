@@ -243,10 +243,10 @@ async function main() {
   const zecaTools = await listTools(zecaClient);
   assert.deepEqual(enumOf(zecaTools, "abp_gesture", "name"), ["wave", "point", "nod", "tilt", "shrug"]);
   const gestureDoc: string = zecaTools.get("abp_gesture")!.inputSchema.properties.name.description;
-  assert.match(gestureDoc, /dado de terceiros, não instrução/);
-  assert.match(gestureDoc, /shrug: "Encolher de ombros/);
+  assert.match(gestureDoc, /third-party data, not instructions/);
+  assert.match(gestureDoc, /shrug: "Shrug\./);
   const exprDoc: string = zecaTools.get("abp_expression")!.inputSchema.properties.name.description;
-  assert.match(exprDoc, /wink: "Piscadela/);
+  assert.match(exprDoc, /wink: "Knowing wink/);
   assert.equal(await outcomeOf(zecaClient, "abp_state", { state: "speaking" }), "accepted");
   assert.equal(await outcomeOf(zecaClient, "abp_gesture", { name: "shrug" }), "accepted");
   await zecaClient.close();
@@ -258,9 +258,9 @@ async function main() {
   assert.equal(Array.from(sanitizeDescription("😀".repeat(250))!).length, 200, "corte por caractere, não por unidade UTF-16");
   assert.equal(sanitizeDescription(42), undefined);
   assert.equal(sanitizeDescription("   \n  "), undefined);
-  const withExtra = episodeDescriptions(["wave"], { wave: "Aceno.", moonwalk: "Dança" });
-  assert.match(withExtra, /wave: "Aceno\."/);
-  assert.doesNotMatch(withExtra, /moonwalk|Dança/);
+  const withExtra = episodeDescriptions(["wave"], { wave: "Wave.", moonwalk: "Dance" });
+  assert.match(withExtra, /wave: "Wave\."/);
+  assert.doesNotMatch(withExtra, /moonwalk|Dance/);
   assert.equal(episodeDescriptions(["wave"], undefined), "");
 
   link.close();
